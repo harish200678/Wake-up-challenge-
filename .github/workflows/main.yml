@@ -1,0 +1,40 @@
+
+name: Build WAKE UP CHALLENGE APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Extract Android project
+        run: |
+          mkdir buildsrc
+          unzip -q WAKE_UP_CHALLENGE_Android_Starter.zip -d buildsrc
+
+      - name: Build APK
+        run: |
+          cd buildsrc
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAKE-UP-CHALLENGE-APK
+          path: buildsrc/app/build/outputs/apk/debug/app-debug.apk
